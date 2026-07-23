@@ -1,11 +1,20 @@
 <template>
   <div class="discovery-view">
     <header class="app-header">
-      <div class="brand">
-        <span class="brand__mark"><DeploymentUnitOutlined /></span>
-        <span class="brand__name">{{ copy.brand }}</span>
+      <div class="app-header__left">
+        <div class="brand">
+          <span class="brand__mark"><DeploymentUnitOutlined /></span>
+          <span class="brand__name">{{ copy.brand }}</span>
+        </div>
+        <a-input v-model:value="searchText" allow-clear class="gateway-search" :placeholder="copy.searchPlaceholder">
+          <template #prefix><SearchOutlined /></template>
+        </a-input>
       </div>
       <div class="app-header__actions">
+        <a-button v-if="openPagesCount > 0" @click="$emit('resume')">
+          <template #icon><GlobalOutlined /></template>
+          {{ openPagesText(openPagesCount) }}
+        </a-button>
         <a-tooltip :title="hevcTooltip">
           <a-badge :status="hevcBadge.status" :text="hevcBadge.text" />
         </a-tooltip>
@@ -27,7 +36,7 @@
           <p>{{ copy.gatewaySubtitle }}</p>
         </div>
         <div class="discovery-heading__status">
-          <strong>{{ resultCountText(agents.length) }}</strong>
+          <strong>{{ resultText }}</strong>
           <span v-if="durationMs > 0">{{ scanDurationText(durationMs) }}</span>
         </div>
       </section>
@@ -42,8 +51,14 @@
         <a-progress :percent="progress" :show-info="false" size="small" />
       </section>
 
-      <section v-if="agents.length > 0" class="agent-grid">
-        <AgentCard v-for="agent in agents" :key="agent.id" :agent="agent" @open="$emit('open', $event)" />
+      <section v-if="filteredAgents.length > 0" class="agent-grid">
+        <AgentCard v-for="agent in filteredAgents" :key="agent.id" :agent="agent" @open="$emit('open', $event)" />
+      </section>
+
+      <section v-else-if="agents.length > 0" class="empty-state">
+        <a-empty :description="copy.searchEmpty">
+          <a-button @click="searchText = ''">{{ copy.clearSearch }}</a-button>
+        </a-empty>
       </section>
 
       <section v-else-if="!scanning" class="empty-state">
@@ -73,11 +88,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { DeploymentUnitOutlined, ScanOutlined, StopOutlined } from '@ant-design/icons-vue'
+import { computed, ref } from 'vue'
+import {
+  DeploymentUnitOutlined,
+  GlobalOutlined,
+  ScanOutlined,
+  SearchOutlined,
+  StopOutlined
+} from '@ant-design/icons-vue'
 import type { EdgeAgent, HevcSupport, NetworkInterfaceInfo, ScanSubnet } from '../../../shared/contracts'
 import AgentCard from '../components/AgentCard.vue'
-import { copy, resultCountText, scanDurationText, scanProgressText } from '../copy'
+import { copy, openPagesText, resultCountText, scanDurationText, scanProgressText } from '../copy'
 
 const props = defineProps<{
   agents: EdgeAgent[]
@@ -90,14 +111,31 @@ const props = defineProps<{
   progress: number
   error: string
   hevcSupport: HevcSupport | null
+  openPagesCount: number
 }>()
 
 defineEmits<{
   scan: []
   stop: []
   open: [agent: EdgeAgent]
+  resume: []
 }>()
 
+const searchText = ref('')
+const filteredAgents = computed(() => {
+  const keyword = searchText.value.trim().toLowerCase()
+  if (!keyword) {
+    return props.agents
+  }
+  return props.agents.filter((agent) =>
+    [agent.hostname, String(agent.httpPort), ...agent.addresses].some((value) => value.toLowerCase().includes(keyword))
+  )
+})
+const resultText = computed(() =>
+  searchText.value.trim()
+    ? `${resultCountText(filteredAgents.value.length)} / 共 ${props.agents.length} 个`
+    : resultCountText(props.agents.length)
+)
 const visibleSubnets = computed(() => props.subnets.slice(0, 8))
 const hevcBadge = computed(() => {
   if (!props.hevcSupport) {

@@ -12,20 +12,24 @@
       :progress="discovery.progress.value"
       :error="discovery.error.value"
       :hevc-support="discovery.hevcSupport.value"
+      :open-pages-count="browser.tabs.value.length"
       @scan="discovery.start"
       @stop="discovery.stop"
       @open="openGateway"
+      @resume="showBrowser"
     />
     <BrowserWorkspace
       v-else
       :tabs="browser.tabs.value"
       @home="showDiscovery"
+      @create="browser.create"
       @close="browser.close"
       @activate="browser.activate"
       @navigate="browser.navigate"
       @back="browser.goBack"
       @forward="browser.goForward"
       @reload="browser.reload"
+      @devtools="browser.toggleDevTools"
       @bounds="browser.setBounds"
     />
   </a-config-provider>
@@ -67,5 +71,14 @@ async function openGateway(agent: EdgeAgent): Promise<void> {
 async function showDiscovery(): Promise<void> {
   await browser.setBounds({ x: 0, y: 0, width: 0, height: 0 })
   screen.value = 'discovery'
+}
+
+async function showBrowser(): Promise<void> {
+  const tab = browser.tabs.value.find((item) => item.active) ?? browser.tabs.value[0]
+  if (!tab) {
+    return
+  }
+  await browser.activate(tab.id)
+  screen.value = 'browser'
 }
 </script>

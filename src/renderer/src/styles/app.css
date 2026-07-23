@@ -43,13 +43,25 @@ body {
 }
 
 .brand,
+.app-header__left,
 .app-header__actions {
   display: flex;
   align-items: center;
 }
 
+.app-header__left {
+  min-width: 0;
+  flex: 1;
+  gap: 24px;
+}
+
 .brand {
+  flex: none;
   gap: 10px;
+}
+
+.gateway-search {
+  width: min(360px, 34vw);
 }
 
 .brand__mark {
@@ -70,6 +82,7 @@ body {
 }
 
 .app-header__actions {
+  flex: none;
   gap: 18px;
 }
 
@@ -268,6 +281,12 @@ body {
   font-size: 12px;
 }
 
+.browser-tabs .ant-tabs-nav-add {
+  width: 34px;
+  height: 34px;
+  margin-top: 7px;
+}
+
 .browser-tabs .ant-tabs-content-holder {
   display: none;
 }
@@ -293,6 +312,8 @@ body {
 }
 
 .browser-address {
+  min-width: 0;
+  flex: 1;
   max-width: 900px;
   border-radius: 6px;
   background: var(--surface-muted);
@@ -321,7 +342,18 @@ body {
   }
 
   .app-header__actions,
+  .app-header__left,
   .discovery-heading {
+    width: 100%;
+  }
+
+  .app-header__left {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .gateway-search {
     width: 100%;
   }
 

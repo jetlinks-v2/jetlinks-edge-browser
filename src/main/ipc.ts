@@ -32,6 +32,10 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     assertTrustedSender(event, window)
     return scanner.getAgents()
   })
+  ipcMain.handle(ipcChannels.browserCreate, (event) => {
+    assertTrustedSender(event, window)
+    return browserManager.create()
+  })
   ipcMain.handle(ipcChannels.browserOpen, (event, url: string) => {
     assertTrustedSender(event, window)
     return browserManager.open(url)
@@ -60,6 +64,10 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     assertTrustedSender(event, window)
     browserManager.reload(tabId)
   })
+  ipcMain.handle(ipcChannels.browserToggleDevTools, (event, tabId?: string) => {
+    assertTrustedSender(event, window)
+    browserManager.toggleDevTools(tabId)
+  })
   ipcMain.handle(ipcChannels.browserSetBounds, (event, bounds: BrowserViewBounds) => {
     assertTrustedSender(event, window)
     browserManager.setBounds(bounds)
@@ -69,6 +77,7 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     ipcChannels.discoveryStart,
     ipcChannels.discoveryStop,
     ipcChannels.discoveryGetAgents,
+    ipcChannels.browserCreate,
     ipcChannels.browserOpen,
     ipcChannels.browserClose,
     ipcChannels.browserActivate,
@@ -76,6 +85,7 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     ipcChannels.browserBack,
     ipcChannels.browserForward,
     ipcChannels.browserReload,
+    ipcChannels.browserToggleDevTools,
     ipcChannels.browserSetBounds
   ]
 

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { BrowserWindow, session, WebContentsView } from 'electron'
 import type { BrowserTabState, BrowserViewBounds } from '../../shared/contracts'
 import { ipcChannels } from '../../shared/ipc'
-import { isHttpUrl, normalizeBrowserUrl } from './browser-url'
+import { buildGatewayUserAgent, hasSameOrigin, isHttpUrl, normalizeBrowserUrl } from './browser-url'
 
 const gatewayPartition = 'persist:edge-gateways'
 
@@ -26,20 +26,41 @@ export class BrowserManager {
 
   constructor(private readonly window: BrowserWindow) {
     const gatewaySession = session.fromPartition(gatewayPartition)
+    gatewaySession.setUserAgent(buildGatewayUserAgent(process.versions.chrome))
     gatewaySession.setPermissionCheckHandler((_webContents, permission) => permission === 'fullscreen')
     gatewaySession.setPermissionRequestHandler((_webContents, permission, callback) => {
       callback(permission === 'fullscreen')
+    })
+    window.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'F12') {
+        event.preventDefault()
+        this.toggleDevTools()
+      }
     })
   }
 
   open(rawUrl: string): BrowserTabState {
     const url = normalizeBrowserUrl(rawUrl)
-    const existing = [...this.tabs.values()].find((tab) => tab.url === url)
+    const existing = [...this.tabs.values()].find((tab) => hasSameOrigin(tab.url, url))
     if (existing) {
       this.activate(existing.id)
       return this.toState(existing)
     }
 
+    const tab = this.createTab(new URL(url).hostname, url, true)
+    void tab.view.webContents.loadURL(url).catch((error) => {
+      tab.loading = false
+      console.warn(`Unable to load gateway page ${url}:`, error)
+      this.publishState()
+    })
+    return this.toState(tab)
+  }
+
+  create(): BrowserTabState {
+    return this.toState(this.createTab('新标签页', '', false))
+  }
+
+  private createTab(title: string, url: string, loading: boolean): ManagedTab {
     const id = randomUUID()
     const view = new WebContentsView({
       webPreferences: {
@@ -55,19 +76,14 @@ export class BrowserManager {
     const tab: ManagedTab = {
       id,
       view,
-      title: new URL(url).hostname,
+      title,
       url,
-      loading: true
+      loading
     }
     this.tabs.set(id, tab)
     this.bindTabEvents(tab)
     this.activate(id)
-    void view.webContents.loadURL(url).catch((error) => {
-      tab.loading = false
-      console.warn(`Unable to load gateway page ${url}:`, error)
-      this.publishState()
-    })
-    return this.toState(tab)
+    return tab
   }
 
   close(tabId: string): void {
@@ -141,6 +157,18 @@ export class BrowserManager {
     this.tabs.get(tabId)?.view.webContents.reload()
   }
 
+  toggleDevTools(tabId = this.activeTabId): void {
+    const contents = tabId ? this.tabs.get(tabId)?.view.webContents : undefined
+    if (!contents) {
+      return
+    }
+    if (contents.isDevToolsOpened()) {
+      contents.closeDevTools()
+    } else {
+      contents.openDevTools({ mode: 'detach', activate: true })
+    }
+  }
+
   setBounds(bounds: BrowserViewBounds): void {
     this.bounds = normalizeBounds(bounds)
     this.applyBounds()
@@ -173,6 +201,12 @@ export class BrowserManager {
         event.preventDefault()
       }
     })
+    contents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'F12') {
+        event.preventDefault()
+        this.toggleDevTools(tab.id)
+      }
+    })
     contents.on('did-start-loading', () => {
       tab.loading = true
       this.publishState()
@@ -191,7 +225,7 @@ export class BrowserManager {
     })
     contents.on('page-title-updated', (event, title) => {
       event.preventDefault()
-      tab.title = title.trim() || new URL(tab.url).hostname
+      tab.title = title.trim() || (isHttpUrl(tab.url) ? new URL(tab.url).hostname : '新标签页')
       this.publishState()
     })
   }

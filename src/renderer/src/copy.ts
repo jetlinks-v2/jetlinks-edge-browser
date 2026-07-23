@@ -7,6 +7,9 @@ export const copy = {
   stopScan: '停止扫描',
   scanning: '正在扫描可达网段',
   empty: '暂未发现网关，请确认网关已启动并与本机网络互通',
+  searchPlaceholder: '搜索网关名称、IP 或端口',
+  searchEmpty: '没有匹配的网关',
+  clearSearch: '清除搜索',
   online: '可访问',
   openGateway: '打开管理页面',
   port: '管理端口',
@@ -27,10 +30,12 @@ export const copy = {
   back: '后退',
   forward: '前进',
   reload: '刷新',
+  devTools: '开发者工具',
   addressPlaceholder: '输入网关地址'
 } as const
 
 export const resultCountText = (count: number): string => `已发现 ${count} 个网关`
+export const openPagesText = (count: number): string => `已打开页面 ${count}`
 export const scanProgressText = (scanned: number, total: number): string =>
   total > 0 ? `已检查 ${scanned} / ${total} 个地址` : '正在等待网关响应'
 export const scanDurationText = (durationMs: number): string => `用时 ${(durationMs / 1000).toFixed(1)} 秒`

@@ -82,6 +82,7 @@ export interface EdgeBrowserApi {
     onError(listener: (event: ScanErrorEvent) => void): () => void
   }
   browser: {
+    create(): Promise<BrowserTabState>
     open(url: string): Promise<BrowserTabState>
     close(tabId: string): Promise<void>
     activate(tabId: string): Promise<void>
@@ -89,6 +90,7 @@ export interface EdgeBrowserApi {
     goBack(tabId: string): Promise<void>
     goForward(tabId: string): Promise<void>
     reload(tabId: string): Promise<void>
+    toggleDevTools(tabId?: string): Promise<void>
     setBounds(bounds: BrowserViewBounds): Promise<void>
     onState(listener: (tabs: BrowserTabState[]) => void): () => void
   }

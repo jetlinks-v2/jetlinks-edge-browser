@@ -7,6 +7,7 @@ export const ipcChannels = {
   discoveryAgent: 'discovery:agent',
   discoveryComplete: 'discovery:complete',
   discoveryError: 'discovery:error',
+  browserCreate: 'browser:create',
   browserOpen: 'browser:open',
   browserClose: 'browser:close',
   browserActivate: 'browser:activate',
@@ -14,6 +15,7 @@ export const ipcChannels = {
   browserBack: 'browser:back',
   browserForward: 'browser:forward',
   browserReload: 'browser:reload',
+  browserToggleDevTools: 'browser:toggle-devtools',
   browserSetBounds: 'browser:set-bounds',
   browserState: 'browser:state'
 } as const

@@ -10,7 +10,6 @@
       <a-tabs
         class="browser-tabs"
         type="editable-card"
-        hide-add
         :active-key="activeTab?.id"
         @change="handleActivate"
         @edit="handleEdit"
@@ -54,6 +53,11 @@
       >
         <template #prefix><GlobalOutlined /></template>
       </a-input>
+      <a-tooltip :title="copy.devTools">
+        <a-button type="text" :disabled="!activeTab" @click="activeTab && $emit('devtools', activeTab.id)">
+          <template #icon><CodeOutlined /></template>
+        </a-button>
+      </a-tooltip>
     </nav>
 
     <div ref="browserSurface" class="browser-surface" />
@@ -66,6 +70,7 @@ import {
   AppstoreOutlined,
   ArrowLeftOutlined,
   ArrowRightOutlined,
+  CodeOutlined,
   GlobalOutlined,
   ReloadOutlined
 } from '@ant-design/icons-vue'
@@ -75,12 +80,14 @@ import { copy } from '../copy'
 const props = defineProps<{ tabs: BrowserTabState[] }>()
 const emit = defineEmits<{
   home: []
+  create: []
   close: [tabId: string]
   activate: [tabId: string]
   navigate: [tabId: string, url: string]
   back: [tabId: string]
   forward: [tabId: string]
   reload: [tabId: string]
+  devtools: [tabId: string]
   bounds: [bounds: BrowserViewBounds]
 }>()
 
@@ -127,7 +134,9 @@ function handleActivate(tabId: string | number): void {
 }
 
 function handleEdit(tabId: string | number, action: 'add' | 'remove'): void {
-  if (action === 'remove') {
+  if (action === 'add') {
+    emit('create')
+  } else {
     emit('close', String(tabId))
   }
 }
