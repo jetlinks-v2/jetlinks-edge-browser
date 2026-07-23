@@ -18,6 +18,7 @@ export const ipcChannels = {
   browserToggleDevTools: 'browser:toggle-devtools',
   browserClearCache: 'browser:clear-cache',
   browserClearSiteData: 'browser:clear-site-data',
+  browserShowToolsMenu: 'browser:show-tools-menu',
   browserSetBounds: 'browser:set-bounds',
   browserState: 'browser:state'
 } as const

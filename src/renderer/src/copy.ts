@@ -31,6 +31,7 @@ export const copy = {
   forward: '前进',
   reload: '刷新',
   devTools: '开发者工具',
+  moreTools: '更多工具',
   clearCache: '清理缓存',
   clearSiteData: '清除站点数据',
   clearSiteDataConfirmTitle: '清除当前网关的站点数据？',

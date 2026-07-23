@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
   BrowserTabState,
+  BrowserToolsMenuLabels,
+  BrowserToolsMenuPosition,
   BrowserViewBounds,
   EdgeAgent,
   EdgeBrowserApi,
@@ -44,6 +46,8 @@ const api: EdgeBrowserApi = {
     toggleDevTools: (tabId?: string) => ipcRenderer.invoke(ipcChannels.browserToggleDevTools, tabId),
     clearCache: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserClearCache, tabId),
     clearSiteData: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserClearSiteData, tabId),
+    showToolsMenu: (tabId: string, labels: BrowserToolsMenuLabels, position: BrowserToolsMenuPosition) =>
+      ipcRenderer.invoke(ipcChannels.browserShowToolsMenu, tabId, labels, position),
     setBounds: (bounds: BrowserViewBounds) => ipcRenderer.invoke(ipcChannels.browserSetBounds, bounds),
     onState: (listener: (tabs: BrowserTabState[]) => void) => subscribe(ipcChannels.browserState, listener)
   },

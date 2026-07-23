@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { BrowserWindow, session, WebContentsView, type Session } from 'electron'
-import type { BrowserTabState, BrowserViewBounds } from '../../shared/contracts'
+import { BrowserWindow, Menu, session, WebContentsView, type Session } from 'electron'
+import type {
+  BrowserTabState,
+  BrowserToolAction,
+  BrowserToolsMenuLabels,
+  BrowserToolsMenuPosition,
+  BrowserViewBounds
+} from '../../shared/contracts'
 import { ipcChannels } from '../../shared/ipc'
 import { buildGatewayUserAgent, hasSameOrigin, isHttpUrl, normalizeBrowserUrl } from './browser-url'
 
@@ -181,6 +187,36 @@ export class BrowserManager {
     // Keep cleanup origin-scoped so clearing one gateway does not sign users out of other gateways.
     await this.gatewaySession.clearStorageData({ origin: new URL(tab.url).origin })
     tab.view.webContents.reload()
+  }
+
+  showToolsMenu(
+    tabId: string,
+    labels: BrowserToolsMenuLabels,
+    position: BrowserToolsMenuPosition
+  ): Promise<BrowserToolAction | null> {
+    this.getGatewayTab(tabId)
+    return new Promise((resolve) => {
+      let resolved = false
+      const finish = (action: BrowserToolAction | null): void => {
+        if (!resolved) {
+          resolved = true
+          resolve(action)
+        }
+      }
+      const menu = Menu.buildFromTemplate([
+        { label: labels.clearCache, click: () => finish('clear-cache') },
+        { label: labels.clearSiteData, click: () => finish('clear-site-data') },
+        { type: 'separator' },
+        { label: labels.devTools, accelerator: 'F12', click: () => finish('devtools') }
+      ])
+      const contentBounds = this.window.getContentBounds()
+      menu.popup({
+        window: this.window,
+        x: Math.round(contentBounds.x + position.right - 240),
+        y: Math.round(contentBounds.y + position.bottom),
+        callback: () => finish(null)
+      })
+    })
   }
 
   setBounds(bounds: BrowserViewBounds): void {

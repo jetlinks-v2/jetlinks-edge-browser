@@ -63,6 +63,19 @@ export interface BrowserViewBounds {
   height: number
 }
 
+export type BrowserToolAction = 'devtools' | 'clear-cache' | 'clear-site-data'
+
+export interface BrowserToolsMenuLabels {
+  devTools: string
+  clearCache: string
+  clearSiteData: string
+}
+
+export interface BrowserToolsMenuPosition {
+  right: number
+  bottom: number
+}
+
 export interface HevcSupport {
   supported: boolean
   mse: boolean
@@ -93,6 +106,11 @@ export interface EdgeBrowserApi {
     toggleDevTools(tabId?: string): Promise<void>
     clearCache(tabId: string): Promise<void>
     clearSiteData(tabId: string): Promise<void>
+    showToolsMenu(
+      tabId: string,
+      labels: BrowserToolsMenuLabels,
+      position: BrowserToolsMenuPosition
+    ): Promise<BrowserToolAction | null>
     setBounds(bounds: BrowserViewBounds): Promise<void>
     onState(listener: (tabs: BrowserTabState[]) => void): () => void
   }

@@ -1,5 +1,5 @@
 import { BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
-import type { BrowserViewBounds } from '../shared/contracts'
+import type { BrowserToolsMenuLabels, BrowserToolsMenuPosition, BrowserViewBounds } from '../shared/contracts'
 import { ipcChannels } from '../shared/ipc'
 import { BrowserManager } from './browser/browser-manager'
 import { EdgeDiscoveryScanner } from './discovery/scanner'
@@ -76,6 +76,13 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     assertTrustedSender(event, window)
     return browserManager.clearSiteData(tabId)
   })
+  ipcMain.handle(
+    ipcChannels.browserShowToolsMenu,
+    (event, tabId: string, labels: BrowserToolsMenuLabels, position: BrowserToolsMenuPosition) => {
+      assertTrustedSender(event, window)
+      return browserManager.showToolsMenu(tabId, labels, position)
+    }
+  )
   ipcMain.handle(ipcChannels.browserSetBounds, (event, bounds: BrowserViewBounds) => {
     assertTrustedSender(event, window)
     browserManager.setBounds(bounds)
@@ -96,6 +103,7 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     ipcChannels.browserToggleDevTools,
     ipcChannels.browserClearCache,
     ipcChannels.browserClearSiteData,
+    ipcChannels.browserShowToolsMenu,
     ipcChannels.browserSetBounds
   ]
 

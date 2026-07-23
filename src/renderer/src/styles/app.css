@@ -254,11 +254,13 @@ body {
 }
 
 .browser-titlebar__home {
-  width: 34px;
+  width: auto;
+  height: 34px;
+  margin-right: 8px;
+  padding: 0 10px;
 }
 
 .browser-titlebar__brand {
-  margin: 0 14px 0 4px;
   white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
@@ -314,7 +316,6 @@ body {
 .browser-address {
   min-width: 0;
   flex: 1;
-  max-width: 900px;
   border-radius: 6px;
   background: var(--surface-muted);
 }

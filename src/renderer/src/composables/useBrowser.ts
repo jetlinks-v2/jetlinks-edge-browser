@@ -1,5 +1,10 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import type { BrowserTabState, BrowserViewBounds } from '../../../shared/contracts'
+import type {
+  BrowserTabState,
+  BrowserToolsMenuLabels,
+  BrowserToolsMenuPosition,
+  BrowserViewBounds
+} from '../../../shared/contracts'
 
 export function useBrowser() {
   const tabs = ref<BrowserTabState[]>([])
@@ -40,6 +45,8 @@ export function useBrowser() {
     toggleDevTools: (tabId?: string) => window.edgeBrowser.browser.toggleDevTools(tabId),
     clearCache: (tabId: string) => window.edgeBrowser.browser.clearCache(tabId),
     clearSiteData: (tabId: string) => window.edgeBrowser.browser.clearSiteData(tabId),
+    showToolsMenu: (tabId: string, labels: BrowserToolsMenuLabels, position: BrowserToolsMenuPosition) =>
+      window.edgeBrowser.browser.showToolsMenu(tabId, labels, position),
     setBounds: (bounds: BrowserViewBounds) => window.edgeBrowser.browser.setBounds(bounds)
   }
 }

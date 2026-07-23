@@ -21,6 +21,7 @@
     <BrowserWorkspace
       v-else
       :tabs="browser.tabs.value"
+      :open-tools-menu="browser.showToolsMenu"
       @home="showDiscovery"
       @create="browser.create"
       @close="browser.close"

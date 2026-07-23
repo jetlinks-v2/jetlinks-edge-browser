@@ -4,9 +4,9 @@
       <a-tooltip :title="copy.backToGateways">
         <a-button type="text" class="browser-titlebar__home" @click="$emit('home')">
           <template #icon><AppstoreOutlined /></template>
+          <span class="browser-titlebar__brand">{{ copy.brand }}</span>
         </a-button>
       </a-tooltip>
-      <span class="browser-titlebar__brand">{{ copy.brand }}</span>
       <a-tabs
         class="browser-tabs"
         type="editable-card"
@@ -53,23 +53,9 @@
       >
         <template #prefix><GlobalOutlined /></template>
       </a-input>
-      <a-tooltip placement="top" :title="copy.devTools">
-        <a-button type="text" :disabled="!activeTab" @click="activeTab && $emit('devtools', activeTab.id)">
-          <template #icon><CodeOutlined /></template>
-        </a-button>
-      </a-tooltip>
-      <a-tooltip placement="top" :title="copy.clearCache">
-        <a-button
-          type="text"
-          :disabled="!canManageBrowserData"
-          @click="activeTab && $emit('clearCache', activeTab.id)"
-        >
-          <template #icon><ClearOutlined /></template>
-        </a-button>
-      </a-tooltip>
-      <a-tooltip placement="top" :title="copy.clearSiteData">
-        <a-button type="text" danger :disabled="!canManageBrowserData" @click="requestClearSiteData">
-          <template #icon><DeleteOutlined /></template>
+      <a-tooltip placement="top" :title="copy.moreTools">
+        <a-button type="text" :disabled="!canManageBrowserData" @click="handleToolsMenu">
+          <template #icon><MoreOutlined /></template>
         </a-button>
       </a-tooltip>
     </nav>
@@ -98,16 +84,27 @@ import {
   AppstoreOutlined,
   ArrowLeftOutlined,
   ArrowRightOutlined,
-  ClearOutlined,
-  CodeOutlined,
-  DeleteOutlined,
   GlobalOutlined,
+  MoreOutlined,
   ReloadOutlined
 } from '@ant-design/icons-vue'
-import type { BrowserTabState, BrowserViewBounds } from '../../../shared/contracts'
+import type {
+  BrowserTabState,
+  BrowserToolAction,
+  BrowserToolsMenuLabels,
+  BrowserToolsMenuPosition,
+  BrowserViewBounds
+} from '../../../shared/contracts'
 import { clearSiteDataConfirmText, copy } from '../copy'
 
-const props = defineProps<{ tabs: BrowserTabState[] }>()
+const props = defineProps<{
+  tabs: BrowserTabState[]
+  openToolsMenu: (
+    tabId: string,
+    labels: BrowserToolsMenuLabels,
+    position: BrowserToolsMenuPosition
+  ) => Promise<BrowserToolAction | null>
+}>()
 const emit = defineEmits<{
   home: []
   create: []
@@ -129,6 +126,11 @@ const siteDataTab = ref<BrowserTabState | null>(null)
 const activeTab = computed(() => props.tabs.find((tab) => tab.active) ?? props.tabs[0])
 const canManageBrowserData = computed(() => Boolean(activeTab.value?.url))
 const browserOverlayOpen = computed(() => Boolean(siteDataTab.value))
+const toolsMenuLabels: BrowserToolsMenuLabels = {
+  devTools: copy.devTools,
+  clearCache: copy.clearCache,
+  clearSiteData: copy.clearSiteData
+}
 let resizeObserver: ResizeObserver | null = null
 
 watch(
@@ -191,8 +193,23 @@ function navigate(): void {
   }
 }
 
-function requestClearSiteData(): void {
-  siteDataTab.value = activeTab.value ?? null
+async function handleToolsMenu(event: MouseEvent): Promise<void> {
+  const tab = activeTab.value
+  if (!tab) {
+    return
+  }
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const action = await props.openToolsMenu(tab.id, toolsMenuLabels, {
+    right: rect.right,
+    bottom: rect.bottom
+  })
+  if (action === 'devtools') {
+    emit('devtools', tab.id)
+  } else if (action === 'clear-cache') {
+    emit('clearCache', tab.id)
+  } else if (action === 'clear-site-data') {
+    siteDataTab.value = tab
+  }
 }
 
 function confirmClearSiteData(): void {
