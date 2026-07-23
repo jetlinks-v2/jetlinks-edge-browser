@@ -91,6 +91,8 @@ export interface EdgeBrowserApi {
     goForward(tabId: string): Promise<void>
     reload(tabId: string): Promise<void>
     toggleDevTools(tabId?: string): Promise<void>
+    clearCache(tabId: string): Promise<void>
+    clearSiteData(tabId: string): Promise<void>
     setBounds(bounds: BrowserViewBounds): Promise<void>
     onState(listener: (tabs: BrowserTabState[]) => void): () => void
   }

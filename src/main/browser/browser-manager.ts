@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { BrowserWindow, session, WebContentsView } from 'electron'
+import { BrowserWindow, session, WebContentsView, type Session } from 'electron'
 import type { BrowserTabState, BrowserViewBounds } from '../../shared/contracts'
 import { ipcChannels } from '../../shared/ipc'
 import { buildGatewayUserAgent, hasSameOrigin, isHttpUrl, normalizeBrowserUrl } from './browser-url'
@@ -20,15 +20,16 @@ interface ManagedTab {
  */
 export class BrowserManager {
   private readonly tabs = new Map<string, ManagedTab>()
+  private readonly gatewaySession: Session
   private activeTabId: string | null = null
   private attachedTabId: string | null = null
   private bounds: BrowserViewBounds = { x: 0, y: 0, width: 0, height: 0 }
 
   constructor(private readonly window: BrowserWindow) {
-    const gatewaySession = session.fromPartition(gatewayPartition)
-    gatewaySession.setUserAgent(buildGatewayUserAgent(process.versions.chrome))
-    gatewaySession.setPermissionCheckHandler((_webContents, permission) => permission === 'fullscreen')
-    gatewaySession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    this.gatewaySession = session.fromPartition(gatewayPartition)
+    this.gatewaySession.setUserAgent(buildGatewayUserAgent(process.versions.chrome))
+    this.gatewaySession.setPermissionCheckHandler((_webContents, permission) => permission === 'fullscreen')
+    this.gatewaySession.setPermissionRequestHandler((_webContents, permission, callback) => {
       callback(permission === 'fullscreen')
     })
     window.webContents.on('before-input-event', (event, input) => {
@@ -169,6 +170,19 @@ export class BrowserManager {
     }
   }
 
+  async clearCache(tabId: string): Promise<void> {
+    const tab = this.getGatewayTab(tabId)
+    await this.gatewaySession.clearCache()
+    tab.view.webContents.reload()
+  }
+
+  async clearSiteData(tabId: string): Promise<void> {
+    const tab = this.getGatewayTab(tabId)
+    // Keep cleanup origin-scoped so clearing one gateway does not sign users out of other gateways.
+    await this.gatewaySession.clearStorageData({ origin: new URL(tab.url).origin })
+    tab.view.webContents.reload()
+  }
+
   setBounds(bounds: BrowserViewBounds): void {
     this.bounds = normalizeBounds(bounds)
     this.applyBounds()
@@ -228,6 +242,14 @@ export class BrowserManager {
       tab.title = title.trim() || (isHttpUrl(tab.url) ? new URL(tab.url).hostname : '新标签页')
       this.publishState()
     })
+  }
+
+  private getGatewayTab(tabId: string): ManagedTab {
+    const tab = this.tabs.get(tabId)
+    if (!tab || !isHttpUrl(tab.url)) {
+      throw new Error('Gateway page is not available')
+    }
+    return tab
   }
 
   private applyBounds(): void {

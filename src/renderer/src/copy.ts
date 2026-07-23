@@ -31,11 +31,22 @@ export const copy = {
   forward: '前进',
   reload: '刷新',
   devTools: '开发者工具',
+  clearCache: '清理缓存',
+  clearSiteData: '清除站点数据',
+  clearSiteDataConfirmTitle: '清除当前网关的站点数据？',
+  clearSiteDataConfirm: '确认清除',
+  cancel: '取消',
+  cacheCleared: '已清理所有网关页面缓存，当前页面已刷新',
+  cacheClearFailed: '缓存清理失败，请重试',
+  siteDataClearFailed: '站点数据清除失败，请重试',
   addressPlaceholder: '输入网关地址'
 } as const
 
 export const resultCountText = (count: number): string => `已发现 ${count} 个网关`
 export const openPagesText = (count: number): string => `已打开页面 ${count}`
+export const clearSiteDataConfirmText = (title: string): string =>
+  `将清除 ${title} 的登录状态和本地数据，并重新加载页面。`
+export const siteDataClearedText = (title: string): string => `已清除 ${title} 的站点数据`
 export const scanProgressText = (scanned: number, total: number): string =>
   total > 0 ? `已检查 ${scanned} / ${total} 个地址` : '正在等待网关响应'
 export const scanDurationText = (durationMs: number): string => `用时 ${(durationMs / 1000).toFixed(1)} 秒`

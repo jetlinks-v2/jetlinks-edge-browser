@@ -53,14 +53,42 @@
       >
         <template #prefix><GlobalOutlined /></template>
       </a-input>
-      <a-tooltip :title="copy.devTools">
+      <a-tooltip placement="top" :title="copy.devTools">
         <a-button type="text" :disabled="!activeTab" @click="activeTab && $emit('devtools', activeTab.id)">
           <template #icon><CodeOutlined /></template>
+        </a-button>
+      </a-tooltip>
+      <a-tooltip placement="top" :title="copy.clearCache">
+        <a-button
+          type="text"
+          :disabled="!canManageBrowserData"
+          @click="activeTab && $emit('clearCache', activeTab.id)"
+        >
+          <template #icon><ClearOutlined /></template>
+        </a-button>
+      </a-tooltip>
+      <a-tooltip placement="top" :title="copy.clearSiteData">
+        <a-button type="text" danger :disabled="!canManageBrowserData" @click="requestClearSiteData">
+          <template #icon><DeleteOutlined /></template>
         </a-button>
       </a-tooltip>
     </nav>
 
     <div ref="browserSurface" class="browser-surface" />
+
+    <a-modal
+      :open="Boolean(siteDataTab)"
+      :title="copy.clearSiteDataConfirmTitle"
+      :ok-text="copy.clearSiteDataConfirm"
+      :cancel-text="copy.cancel"
+      :ok-button-props="{ danger: true }"
+      @ok="confirmClearSiteData"
+      @cancel="siteDataTab = null"
+    >
+      <a-typography-paragraph v-if="siteDataTab">
+        {{ clearSiteDataConfirmText(siteDataTab.title) }}
+      </a-typography-paragraph>
+    </a-modal>
   </div>
 </template>
 
@@ -70,12 +98,14 @@ import {
   AppstoreOutlined,
   ArrowLeftOutlined,
   ArrowRightOutlined,
+  ClearOutlined,
   CodeOutlined,
+  DeleteOutlined,
   GlobalOutlined,
   ReloadOutlined
 } from '@ant-design/icons-vue'
 import type { BrowserTabState, BrowserViewBounds } from '../../../shared/contracts'
-import { copy } from '../copy'
+import { clearSiteDataConfirmText, copy } from '../copy'
 
 const props = defineProps<{ tabs: BrowserTabState[] }>()
 const emit = defineEmits<{
@@ -88,12 +118,17 @@ const emit = defineEmits<{
   forward: [tabId: string]
   reload: [tabId: string]
   devtools: [tabId: string]
+  clearCache: [tabId: string]
+  clearSiteData: [tabId: string]
   bounds: [bounds: BrowserViewBounds]
 }>()
 
 const browserSurface = ref<HTMLElement | null>(null)
 const address = ref('')
+const siteDataTab = ref<BrowserTabState | null>(null)
 const activeTab = computed(() => props.tabs.find((tab) => tab.active) ?? props.tabs[0])
+const canManageBrowserData = computed(() => Boolean(activeTab.value?.url))
+const browserOverlayOpen = computed(() => Boolean(siteDataTab.value))
 let resizeObserver: ResizeObserver | null = null
 
 watch(
@@ -112,6 +147,15 @@ watch(
     }
   }
 )
+
+watch(browserOverlayOpen, async (open) => {
+  if (open) {
+    emit('bounds', { x: 0, y: 0, width: 0, height: 0 })
+    return
+  }
+  await nextTick()
+  syncBounds()
+})
 
 onMounted(async () => {
   await nextTick()
@@ -144,6 +188,18 @@ function handleEdit(tabId: string | number, action: 'add' | 'remove'): void {
 function navigate(): void {
   if (activeTab.value && address.value.trim()) {
     emit('navigate', activeTab.value.id, address.value.trim())
+  }
+}
+
+function requestClearSiteData(): void {
+  siteDataTab.value = activeTab.value ?? null
+}
+
+function confirmClearSiteData(): void {
+  const tabId = siteDataTab.value?.id
+  siteDataTab.value = null
+  if (tabId) {
+    emit('clearSiteData', tabId)
   }
 }
 

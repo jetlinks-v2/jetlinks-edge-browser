@@ -68,6 +68,14 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     assertTrustedSender(event, window)
     browserManager.toggleDevTools(tabId)
   })
+  ipcMain.handle(ipcChannels.browserClearCache, (event, tabId: string) => {
+    assertTrustedSender(event, window)
+    return browserManager.clearCache(tabId)
+  })
+  ipcMain.handle(ipcChannels.browserClearSiteData, (event, tabId: string) => {
+    assertTrustedSender(event, window)
+    return browserManager.clearSiteData(tabId)
+  })
   ipcMain.handle(ipcChannels.browserSetBounds, (event, bounds: BrowserViewBounds) => {
     assertTrustedSender(event, window)
     browserManager.setBounds(bounds)
@@ -86,6 +94,8 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     ipcChannels.browserForward,
     ipcChannels.browserReload,
     ipcChannels.browserToggleDevTools,
+    ipcChannels.browserClearCache,
+    ipcChannels.browserClearSiteData,
     ipcChannels.browserSetBounds
   ]
 

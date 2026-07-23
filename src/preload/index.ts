@@ -42,6 +42,8 @@ const api: EdgeBrowserApi = {
     goForward: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserForward, tabId),
     reload: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserReload, tabId),
     toggleDevTools: (tabId?: string) => ipcRenderer.invoke(ipcChannels.browserToggleDevTools, tabId),
+    clearCache: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserClearCache, tabId),
+    clearSiteData: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserClearSiteData, tabId),
     setBounds: (bounds: BrowserViewBounds) => ipcRenderer.invoke(ipcChannels.browserSetBounds, bounds),
     onState: (listener: (tabs: BrowserTabState[]) => void) => subscribe(ipcChannels.browserState, listener)
   },

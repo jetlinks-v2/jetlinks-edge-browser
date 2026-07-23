@@ -30,6 +30,8 @@
       @forward="browser.goForward"
       @reload="browser.reload"
       @devtools="browser.toggleDevTools"
+      @clear-cache="clearGatewayCache"
+      @clear-site-data="clearGatewaySiteData"
       @bounds="browser.setBounds"
     />
   </a-config-provider>
@@ -37,10 +39,12 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { message } from 'ant-design-vue'
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context'
 import type { EdgeAgent } from '../../shared/contracts'
 import { useBrowser } from './composables/useBrowser'
 import { useDiscovery } from './composables/useDiscovery'
+import { copy, siteDataClearedText } from './copy'
 import BrowserWorkspace from './views/BrowserWorkspace.vue'
 import DiscoveryView from './views/DiscoveryView.vue'
 
@@ -80,5 +84,27 @@ async function showBrowser(): Promise<void> {
   }
   await browser.activate(tab.id)
   screen.value = 'browser'
+}
+
+async function clearGatewayCache(tabId: string): Promise<void> {
+  try {
+    await browser.clearCache(tabId)
+    message.success(copy.cacheCleared)
+  } catch {
+    message.error(copy.cacheClearFailed)
+  }
+}
+
+async function clearGatewaySiteData(tabId: string): Promise<void> {
+  const tab = browser.tabs.value.find((item) => item.id === tabId)
+  if (!tab) {
+    return
+  }
+  try {
+    await browser.clearSiteData(tabId)
+    message.success(siteDataClearedText(tab.title))
+  } catch {
+    message.error(copy.siteDataClearFailed)
+  }
 }
 </script>

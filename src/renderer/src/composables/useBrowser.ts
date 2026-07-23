@@ -38,6 +38,8 @@ export function useBrowser() {
     goForward: (tabId: string) => window.edgeBrowser.browser.goForward(tabId),
     reload: (tabId: string) => window.edgeBrowser.browser.reload(tabId),
     toggleDevTools: (tabId?: string) => window.edgeBrowser.browser.toggleDevTools(tabId),
+    clearCache: (tabId: string) => window.edgeBrowser.browser.clearCache(tabId),
+    clearSiteData: (tabId: string) => window.edgeBrowser.browser.clearSiteData(tabId),
     setBounds: (bounds: BrowserViewBounds) => window.edgeBrowser.browser.setBounds(bounds)
   }
 }
