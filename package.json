@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && vue-tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "pack:win": "npm run build && electron-builder --win nsis --x64"
+    "pack:win": "npm run build && electron-builder --win zip --x64 --publish never",
+    "pack:mac:x64": "npm run build && electron-builder --mac zip --x64 --publish never",
+    "pack:mac:arm64": "npm run build && electron-builder --mac zip --arm64 --publish never"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -36,7 +38,6 @@
   "build": {
     "appId": "org.jetlinks.edge.browser",
     "productName": "JetLinks Edge Browser",
-    "artifactName": "jetlinks-edge-browser-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -44,20 +45,27 @@
       "out/**/*"
     ],
     "win": {
+      "artifactName": "jetlinks-edge-browser-${version}-windows-${arch}.${ext}",
       "target": [
         {
-          "target": "nsis",
+          "target": "zip",
           "arch": [
             "x64"
           ]
         }
       ]
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+    "mac": {
+      "artifactName": "jetlinks-edge-browser-${version}-macos-${arch}.${ext}",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
     }
   }
 }
