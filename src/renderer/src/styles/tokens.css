@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light;
+  --app-bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --text: #1f2937;
+  --text-muted: #667085;
+  --border: #dfe3e8;
+  --border-strong: #c8d0da;
+  --primary: #1677ff;
+  --success: #389e0d;
+  --header-height: 64px;
+  --toolbar-height: 48px;
+  --shadow-card: 0 3px 14px rgba(31, 41, 55, 0.07);
+}
