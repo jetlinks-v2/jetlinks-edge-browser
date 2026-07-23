@@ -31,7 +31,7 @@ async function createWindow(): Promise<void> {
   services = registerMainServices(window)
 
   window.on('ready-to-show', () => window.show())
-  window.on('closed', () => {
+  window.once('close', () => {
     services?.dispose()
     services = null
   })
