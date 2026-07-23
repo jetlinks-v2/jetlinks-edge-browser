@@ -6,26 +6,45 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
-      tag:
-        description: 已存在的 v* Tag，例如 v2.12.0
+      version:
+        description: 发布版本，例如 0.1.0（自动创建 v0.1.0 Tag）
         required: true
         type: string
 
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+
 jobs:
   verify:
     name: 质量检查
     runs-on: ubuntu-latest
     steps:
-      - name: 检出发布 Tag
-        uses: actions/checkout@v4
+      - name: 校验发布版本
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "版本必须使用 0.1.0 这类格式，当前为 ${VERSION}"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] && \
+             gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Tag ${RELEASE_TAG} 已存在，请使用新的版本号"
+            exit 1
+          fi
+
+      - name: 检出发布源码
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          ref: ${{ github.ref }}
 
       - name: 配置 Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -57,16 +76,15 @@ jobs:
             script: pack:mac:arm64
             artifact: macos-arm64
     env:
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - name: 检出发布 Tag
-        uses: actions/checkout@v4
+      - name: 检出发布源码
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          ref: ${{ github.ref }}
 
       - name: 配置 Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -74,21 +92,17 @@ jobs:
       - name: 安装依赖
         run: npm ci
 
-      - name: 校验并同步发布版本
+      - name: 同步发布版本
         shell: bash
         run: |
           VERSION="${RELEASE_TAG#v}"
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Tag 必须使用 v2.12.0 这类版本格式，当前为 ${RELEASE_TAG}"
-            exit 1
-          fi
           npm version "$VERSION" --no-git-tag-version --allow-same-version
 
       - name: 生成 ZIP 免安装包
         run: npm run ${{ matrix.script }}
 
       - name: 上传待发布产物
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: dist/*.zip
@@ -102,10 +116,9 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
       - name: 下载所有平台产物
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: '*'
           path: release
@@ -122,9 +135,15 @@ jobs:
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$RELEASE_TAG" "${files[@]}" \
-              --verify-tag \
-              --generate-notes \
-              --title "JetLinks Edge Browser ${RELEASE_TAG#v}" \
+            create_args=(
+              --generate-notes
+              --title "JetLinks Edge Browser ${RELEASE_TAG#v}"
               --repo "$GITHUB_REPOSITORY"
+            )
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              create_args+=(--target "$GITHUB_SHA")
+            else
+              create_args+=(--verify-tag)
+            fi
+            gh release create "$RELEASE_TAG" "${files[@]}" "${create_args[@]}"
           fi
