@@ -32,10 +32,6 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     assertTrustedSender(event, window)
     return scanner.getAgents()
   })
-  ipcMain.handle(ipcChannels.browserCreate, (event) => {
-    assertTrustedSender(event, window)
-    return browserManager.create()
-  })
   ipcMain.handle(ipcChannels.browserOpen, (event, url: string) => {
     assertTrustedSender(event, window)
     return browserManager.open(url)
@@ -47,10 +43,6 @@ export function registerMainServices(window: BrowserWindow): MainServices {
   ipcMain.handle(ipcChannels.browserActivate, (event, tabId: string) => {
     assertTrustedSender(event, window)
     browserManager.activate(tabId)
-  })
-  ipcMain.handle(ipcChannels.browserNavigate, (event, tabId: string, url: string) => {
-    assertTrustedSender(event, window)
-    browserManager.navigate(tabId, url)
   })
   ipcMain.handle(ipcChannels.browserBack, (event, tabId: string) => {
     assertTrustedSender(event, window)
@@ -92,11 +84,9 @@ export function registerMainServices(window: BrowserWindow): MainServices {
     ipcChannels.discoveryStart,
     ipcChannels.discoveryStop,
     ipcChannels.discoveryGetAgents,
-    ipcChannels.browserCreate,
     ipcChannels.browserOpen,
     ipcChannels.browserClose,
     ipcChannels.browserActivate,
-    ipcChannels.browserNavigate,
     ipcChannels.browserBack,
     ipcChannels.browserForward,
     ipcChannels.browserReload,

@@ -11,6 +11,7 @@ const currentDirectory = dirname(fileURLToPath(import.meta.url))
 
 async function createWindow(): Promise<void> {
   const rendererFile = join(currentDirectory, '../renderer/index.html')
+  const iconFile = join(currentDirectory, '../../build/icon.png')
   const developmentUrl = process.env.ELECTRON_RENDERER_URL
   const window = new BrowserWindow({
     width: 1360,
@@ -19,6 +20,7 @@ async function createWindow(): Promise<void> {
     minHeight: 680,
     show: false,
     autoHideMenuBar: true,
+    icon: iconFile,
     title: 'JetLinks Edge Browser',
     backgroundColor: '#f5f7fa',
     webPreferences: {

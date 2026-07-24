@@ -35,11 +35,9 @@ const api: EdgeBrowserApi = {
     onError: (listener: (event: ScanErrorEvent) => void) => subscribe(ipcChannels.discoveryError, listener)
   },
   browser: {
-    create: () => ipcRenderer.invoke(ipcChannels.browserCreate) as Promise<BrowserTabState>,
     open: (url: string) => ipcRenderer.invoke(ipcChannels.browserOpen, url) as Promise<BrowserTabState>,
     close: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserClose, tabId),
     activate: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserActivate, tabId),
-    navigate: (tabId: string, url: string) => ipcRenderer.invoke(ipcChannels.browserNavigate, tabId, url),
     goBack: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserBack, tabId),
     goForward: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserForward, tabId),
     reload: (tabId: string) => ipcRenderer.invoke(ipcChannels.browserReload, tabId),

@@ -3,7 +3,7 @@
     <header class="app-header">
       <div class="app-header__left">
         <div class="brand">
-          <span class="brand__mark"><DeploymentUnitOutlined /></span>
+          <img class="brand__logo" :src="jetlinksLogo" alt="" />
           <span class="brand__name">{{ copy.brand }}</span>
         </div>
         <a-input v-model:value="searchText" allow-clear class="gateway-search" :placeholder="copy.searchPlaceholder">
@@ -89,14 +89,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import {
-  DeploymentUnitOutlined,
-  GlobalOutlined,
-  ScanOutlined,
-  SearchOutlined,
-  StopOutlined
-} from '@ant-design/icons-vue'
+import { GlobalOutlined, ScanOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons-vue'
 import type { EdgeAgent, HevcSupport, NetworkInterfaceInfo, ScanSubnet } from '../../../shared/contracts'
+import jetlinksLogo from '../assets/jetlinks.png'
 import AgentCard from '../components/AgentCard.vue'
 import { copy, openPagesText, resultCountText, scanDurationText, scanProgressText } from '../copy'
 

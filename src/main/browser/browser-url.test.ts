@@ -13,8 +13,10 @@ describe('gateway browser URL handling', () => {
     expect(isHttpUrl('javascript:alert(1)')).toBe(false)
   })
 
-  it('recognizes pages from the same gateway origin', () => {
+  it('keeps navigation within the same gateway origin', () => {
     expect(hasSameOrigin('http://192.168.1.20:8600/', 'http://192.168.1.20:8600/#/device')).toBe(true)
+    expect(hasSameOrigin('http://192.168.1.20:8600/', 'https://192.168.1.20:8600/')).toBe(false)
+    expect(hasSameOrigin('http://192.168.1.20:8600/', 'http://192.168.1.20:8700/')).toBe(false)
     expect(hasSameOrigin('http://192.168.1.20:8600/', 'http://192.168.1.21:8600/')).toBe(false)
   })
 

@@ -3,13 +3,14 @@
     <header class="browser-titlebar">
       <a-tooltip :title="copy.backToGateways">
         <a-button type="text" class="browser-titlebar__home" @click="$emit('home')">
-          <template #icon><AppstoreOutlined /></template>
+          <img class="browser-titlebar__logo" :src="jetlinksLogo" alt="" />
           <span class="browser-titlebar__brand">{{ copy.brand }}</span>
         </a-button>
       </a-tooltip>
       <a-tabs
         class="browser-tabs"
         type="editable-card"
+        hide-add
         :active-key="activeTab?.id"
         @change="handleActivate"
         @edit="handleEdit"
@@ -45,16 +46,13 @@
           </a-button>
         </a-tooltip>
       </a-space>
-      <a-input
-        v-model:value="address"
-        class="browser-address"
-        :placeholder="copy.addressPlaceholder"
-        @press-enter="navigate"
-      >
-        <template #prefix><GlobalOutlined /></template>
-      </a-input>
       <a-tooltip placement="top" :title="copy.moreTools">
-        <a-button type="text" :disabled="!canManageBrowserData" @click="handleToolsMenu">
+        <a-button
+          type="text"
+          class="browser-tools-button"
+          :disabled="!canManageBrowserData"
+          @click="handleToolsMenu"
+        >
           <template #icon><MoreOutlined /></template>
         </a-button>
       </a-tooltip>
@@ -80,14 +78,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import {
-  AppstoreOutlined,
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
-  GlobalOutlined,
-  MoreOutlined,
-  ReloadOutlined
-} from '@ant-design/icons-vue'
+import { ArrowLeftOutlined, ArrowRightOutlined, MoreOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import type {
   BrowserTabState,
   BrowserToolAction,
@@ -95,6 +86,7 @@ import type {
   BrowserToolsMenuPosition,
   BrowserViewBounds
 } from '../../../shared/contracts'
+import jetlinksLogo from '../assets/jetlinks.png'
 import { clearSiteDataConfirmText, copy } from '../copy'
 
 const props = defineProps<{
@@ -107,10 +99,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   home: []
-  create: []
   close: [tabId: string]
   activate: [tabId: string]
-  navigate: [tabId: string, url: string]
   back: [tabId: string]
   forward: [tabId: string]
   reload: [tabId: string]
@@ -121,7 +111,6 @@ const emit = defineEmits<{
 }>()
 
 const browserSurface = ref<HTMLElement | null>(null)
-const address = ref('')
 const siteDataTab = ref<BrowserTabState | null>(null)
 const activeTab = computed(() => props.tabs.find((tab) => tab.active) ?? props.tabs[0])
 const canManageBrowserData = computed(() => Boolean(activeTab.value?.url))
@@ -132,14 +121,6 @@ const toolsMenuLabels: BrowserToolsMenuLabels = {
   clearSiteData: copy.clearSiteData
 }
 let resizeObserver: ResizeObserver | null = null
-
-watch(
-  () => activeTab.value?.url,
-  (url) => {
-    address.value = url ?? ''
-  },
-  { immediate: true }
-)
 
 watch(
   () => props.tabs.length,
@@ -180,16 +161,8 @@ function handleActivate(tabId: string | number): void {
 }
 
 function handleEdit(tabId: string | number, action: 'add' | 'remove'): void {
-  if (action === 'add') {
-    emit('create')
-  } else {
+  if (action === 'remove') {
     emit('close', String(tabId))
-  }
-}
-
-function navigate(): void {
-  if (activeTab.value && address.value.trim()) {
-    emit('navigate', activeTab.value.id, address.value.trim())
   }
 }
 

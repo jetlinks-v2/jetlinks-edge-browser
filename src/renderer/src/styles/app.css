@@ -64,16 +64,10 @@ body {
   width: min(360px, 34vw);
 }
 
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
+.brand__logo {
+  width: 36px;
   height: 32px;
-  border-radius: 6px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 18px;
+  object-fit: contain;
 }
 
 .brand__name {
@@ -254,16 +248,26 @@ body {
 }
 
 .browser-titlebar__home {
+  display: inline-flex;
+  align-items: center;
   width: auto;
   height: 34px;
   margin-right: 8px;
   padding: 0 10px;
+  gap: 8px;
 }
 
 .browser-titlebar__brand {
   white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
+}
+
+.browser-titlebar__logo {
+  display: block;
+  width: 26px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .browser-tabs {
@@ -313,11 +317,8 @@ body {
   background: var(--surface);
 }
 
-.browser-address {
-  min-width: 0;
-  flex: 1;
-  border-radius: 6px;
-  background: var(--surface-muted);
+.browser-tools-button {
+  margin-left: auto;
 }
 
 .browser-surface {

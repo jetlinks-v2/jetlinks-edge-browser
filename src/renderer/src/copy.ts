@@ -39,8 +39,7 @@ export const copy = {
   cancel: '取消',
   cacheCleared: '已清理所有网关页面缓存，当前页面已刷新',
   cacheClearFailed: '缓存清理失败，请重试',
-  siteDataClearFailed: '站点数据清除失败，请重试',
-  addressPlaceholder: '输入网关地址'
+  siteDataClearFailed: '站点数据清除失败，请重试'
 } as const
 
 export const resultCountText = (count: number): string => `已发现 ${count} 个网关`

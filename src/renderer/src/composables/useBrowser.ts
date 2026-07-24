@@ -25,20 +25,11 @@ export function useBrowser() {
     }
   }
 
-  async function create(): Promise<void> {
-    const tab = await window.edgeBrowser.browser.create()
-    if (!tabs.value.some((item) => item.id === tab.id)) {
-      tabs.value = [...tabs.value, tab]
-    }
-  }
-
   return {
     tabs,
-    create,
     open,
     close: (tabId: string) => window.edgeBrowser.browser.close(tabId),
     activate: (tabId: string) => window.edgeBrowser.browser.activate(tabId),
-    navigate: (tabId: string, url: string) => window.edgeBrowser.browser.navigate(tabId, url),
     goBack: (tabId: string) => window.edgeBrowser.browser.goBack(tabId),
     goForward: (tabId: string) => window.edgeBrowser.browser.goForward(tabId),
     reload: (tabId: string) => window.edgeBrowser.browser.reload(tabId),
