@@ -15,6 +15,7 @@ const gatewayPartition = 'persist:edge-gateways'
 interface ManagedTab {
   id: string
   view: WebContentsView
+  origin: string
   title: string
   url: string
   loading: boolean
@@ -63,10 +64,6 @@ export class BrowserManager {
     return this.toState(tab)
   }
 
-  create(): BrowserTabState {
-    return this.toState(this.createTab('新标签页', '', false))
-  }
-
   private createTab(title: string, url: string, loading: boolean): ManagedTab {
     const id = randomUUID()
     const view = new WebContentsView({
@@ -83,6 +80,7 @@ export class BrowserManager {
     const tab: ManagedTab = {
       id,
       view,
+      origin: new URL(url).origin,
       title,
       url,
       loading
@@ -133,17 +131,6 @@ export class BrowserManager {
     this.activeTabId = next.id
     this.applyBounds()
     this.publishState()
-  }
-
-  navigate(tabId: string, rawUrl: string): void {
-    const tab = this.tabs.get(tabId)
-    if (!tab) {
-      return
-    }
-    const url = normalizeBrowserUrl(rawUrl)
-    void tab.view.webContents.loadURL(url).catch((error) => {
-      console.warn(`Unable to navigate gateway page to ${url}:`, error)
-    })
   }
 
   goBack(tabId: string): void {
@@ -239,15 +226,20 @@ export class BrowserManager {
   private bindTabEvents(tab: ManagedTab): void {
     const contents = tab.view.webContents
     contents.setWindowOpenHandler(({ url }) => {
-      try {
-        this.open(url)
-      } catch (error) {
-        console.warn(`Blocked unsupported popup URL ${url}:`, error)
+      if (hasSameOrigin(tab.origin, url)) {
+        void contents.loadURL(url).catch((error) => {
+          console.warn(`Unable to load gateway popup ${url}:`, error)
+        })
       }
       return { action: 'deny' }
     })
     contents.on('will-navigate', (event, url) => {
-      if (!isHttpUrl(url)) {
+      if (!hasSameOrigin(tab.origin, url)) {
+        event.preventDefault()
+      }
+    })
+    contents.on('will-redirect', (event, url) => {
+      if (!hasSameOrigin(tab.origin, url)) {
         event.preventDefault()
       }
     })

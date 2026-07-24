@@ -38,11 +38,13 @@
   "build": {
     "appId": "org.jetlinks.edge.browser",
     "productName": "JetLinks Edge Browser",
+    "icon": "build/icon.png",
     "directories": {
       "output": "dist"
     },
     "files": [
-      "out/**/*"
+      "out/**/*",
+      "build/icon.png"
     ],
     "win": {
       "artifactName": "jetlinks-edge-browser-${version}-windows-${arch}.${ext}",
